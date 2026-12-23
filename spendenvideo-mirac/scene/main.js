@@ -1,0 +1,86 @@
+// Einstellungen (Shots) des Miraç-Films. Aufruf: index.html?shot=top&w=1080&h=1920 ; dann window.frame(t)
+import * as THREE from 'three';
+import * as P from './props.js';
+const { clamp, smooth, lerp, rng } = P;
+const q = new URLSearchParams(location.search), W = +(q.get('w') || 1080), H = +(q.get('h') || 1920), SHOT = q.get('shot') || 'top';
+
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+R.setPixelRatio(1); R.setSize(W, H); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.12; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; document.body.appendChild(R.domElement);
+
+const scene = new THREE.Scene(); const cam = new THREE.PerspectiveCamera(40, W / H, .02, 900);
+const sky = P.makeSky(); scene.add(sky);
+// Umgebungslicht fuer Metall und Emaille: Nachthimmel plus warme Lichtpunkte
+{ const e = new THREE.Scene(); e.background = new THREE.Color('#0a1330'); const add = (x, y, z, s, c, k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(s, 16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k) })); m.position.set(x, y, z); e.add(m); };
+  add(4, 1.2, 1, .7, '#ffb060', 9); add(-3.5, 1, -2.5, .6, '#ffb060', 8); add(-1, .9, 4, .5, '#ffc27a', 8); add(1, 7, -2, 2.4, '#5a78c8', 1.1); add(0, -6, 0, 4.6, '#5b3a1e', .5); const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(e, .03).texture; scene.environmentIntensity = .55; }
+scene.fog = new THREE.FogExp2('#12131f', .012);
+scene.add(new THREE.HemisphereLight('#8a93c4', '#5e432e', .30));
+const moon = new THREE.DirectionalLight('#b3bfec', .26); moon.position.set(-5, 9, 4); scene.add(moon); const ground = P.makeGround(); scene.add(ground); const trees = P.acacias([[-24, -46, 6.2], [-15, -62, 5.4], [19, -52, 7.0], [31, -44, 5.2], [7, -70, 4.6], [-38, -58, 7.4], [44, -62, 6.6]]); scene.add(trees);
+
+const tick = []; const G = (x = 0, y = 0, z = 0, ...c) => { const g = new THREE.Group(); g.position.set(x, y, z); c.forEach(o => g.add(o)); scene.add(g); return g; };
+const drop = (o, t, t0, y1 = 0, h = .55, d = .55) => { const u = clamp((t - t0) / d); o.visible = t >= t0; const e = 1 - Math.pow(1 - u, 3), b = u >= 1 ? 0 : 0; o.position.y = y1 + h * (1 - e) + b; const s = t - t0 - d; if (s > 0) o.position.y += .012 * Math.exp(-s * 11) * Math.abs(Math.sin(s * 24)); o.rotation.z = (1 - e) * .10; };
+const place = (seed) => { const g = new THREE.Group(), pl = P.plate(), br = P.bread(seed), cu = P.cup(); g.add(pl, br, cu); g.userData = { pl, br, cu }; return g; };
+const instanced = (geo, mat, mats, shadow = false) => { const m = new THREE.InstancedMesh(geo, mat, mats.length); mats.forEach((x, i) => m.setMatrixAt(i, x)); m.castShadow = shadow; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m; };
+const mtx = (x, y, z, s = 1, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(s, s, s));
+
+// ---- runde Sofra. Platz 0 liegt bei z = 1.035 und ist der freigehaltene Platz.
+function roundSofra({ salt = false, bread = false, lamp = false, plate = false, shadows = 2, power = .84 } = {}) {
+  scene.add(P.roundCloth(1.32)); const t0 = P.tray(11, 9000); t0.position.y = .02; t0.scale.setScalar(1.06); scene.add(t0);
+  const cushTex = ['#8c2f2c', '#1f6468', '#96642a', '#31487f'].map(c => P.tex(P.canvas(256, 256, g => { g.fillStyle = c; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(236,196,120,.85)'; g.lineWidth = 7; g.strokeRect(22, 22, 212, 212); g.fillStyle = 'rgba(236,196,120,.8)'; for (const [x, y] of [[128, 128], [70, 128], [186, 128]]) { g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 20, y); g.lineTo(x, y + 26); g.lineTo(x - 20, y); g.fill(); } })));
+  const out = {}, dir = (aa, r) => [Math.cos(aa) * r, Math.sin(aa) * r]; for (let k = 0; k < 12; k++) { const a = Math.PI / 2 + k * Math.PI / 6, p = place(k + 1), [x, z] = dir(a, 1.035), [bx, bz] = dir(a - .175, .755), [cx, cz] = dir(a + .185, .775);
+    p.userData.pl.position.set(x, .02, z); p.userData.br.position.set(bx, .02, bz); p.userData.br.rotation.y = k * 1.7; p.userData.cu.position.set(cx, .02, cz); scene.add(p); if (k === 0) { out.last = p.userData; p.userData.pl.visible = p.userData.cu.visible = plate; p.userData.br.visible = bread; p.userData.br.position.set(.215, .02, .86); p.userData.cu.position.set(-.225, .02, .985); }
+    const [qx, qz] = dir(a, 1.66), cg = new THREE.BoxGeometry(.54, .10, .42, 14, 3, 12), pp = cg.attributes.position; for (let i = 0; i < pp.count; i++) { const u = pp.getX(i) / .27, v = pp.getZ(i) / .21, e = Math.max(Math.abs(u), Math.abs(v)); pp.setXYZ(i, pp.getX(i) * (1 - .07 * v * v), pp.getY(i) * (1 - .72 * Math.pow(e, 5)) + .05, pp.getZ(i) * (1 - .07 * u * u)); } cg.computeVertexNormals();
+    const cu = P.shadowed(new THREE.Mesh(cg, new THREE.MeshStandardMaterial({ map: cushTex[k % 4], roughness: .95 }))); cu.position.set(qx, 0, qz); cu.rotation.y = -a + Math.PI / 2; scene.add(cu); }
+  // Salzschaelchen des freigehaltenen Platzes
+  const sb = new THREE.Group(), b = P.shadowed(new THREE.Mesh(P.bowlGeo, P.M.copper)); sb.add(b); const N = 4200, r = rng(2), g = new THREE.BoxGeometry(.0026, .0026, .0026), sm = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .25, clearcoat: .5, emissive: '#fff4e2', emissiveIntensity: .22 }), im = new THREE.InstancedMesh(g, sm, N), o = new THREE.Object3D(); for (let i = 0; i < N; i++) { const k = Math.sqrt(r()), a = r() * 6.283; o.position.set(Math.cos(a) * k * .066, .046 + .030 * Math.pow(1 - k, 1.3) - r() * .004, Math.sin(a) * k * .066); o.rotation.set(r() * 6, r() * 6, r() * 6); o.scale.setScalar(.6 + r() * .9); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.receiveShadow = true; const base = new THREE.Mesh(new THREE.ConeGeometry(.068, .030, 40), new THREE.MeshStandardMaterial({ color: '#fffdf8', emissive: '#fff4e2', emissiveIntensity: .30 })); base.position.y = .057; const pile = new THREE.Group(); pile.add(im, base); sb.add(pile); sb.position.set(.0, .02, .765); sb.visible = salt; scene.add(sb); out.salt = sb; out.pile = pile; out.saltGeo = g;
+  out.lamps = []; for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, l = P.lantern({ light: true, shadow: i < shadows, power }); l.position.set(Math.cos(a) * .565, .02, Math.sin(a) * .565); scene.add(l); out.lamps.push(l); }
+  out.lamp = P.lantern({ light: true, shadow: false, power: .62 }); out.lamp.position.set(-.30, .02, 1.16); out.lamp.visible = lamp; scene.add(out.lamp);
+  // warmer Lichtkreis auf dem freigehaltenen Platz
+  const rc = P.canvas(512, 512, g => { const a = g.createRadialGradient(256, 256, 0, 256, 256, 256); a.addColorStop(0, 'rgba(255,226,170,.95)'); a.addColorStop(.55, 'rgba(255,205,130,.55)'); a.addColorStop(.80, 'rgba(255,190,105,.22)'); a.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = a; g.fillRect(0, 0, 512, 512); });
+  out.pool = new THREE.Mesh(new THREE.PlaneGeometry(.86, .86).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: P.tex(rc), color: '#c98a45', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); out.pool.position.set(0, .045, 1.02); scene.add(out.pool);
+  out.ring = new THREE.Mesh(new THREE.RingGeometry(.205, .224, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffe2ac', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); out.ring.position.set(0, .048, 1.035); scene.add(out.ring);
+  out.spot = new THREE.PointLight('#ffd08a', 0, 2.4, 1.5); out.spot.position.set(0, .60, 1.16); scene.add(out.spot);
+  out.lit = (k, ring = 1) => { out.pool.material.opacity = .72 * k; out.ring.material.opacity = Math.min(1, 1.1 * k * ring); out.spot.intensity = 1.7 * k; };
+  const st = P.steam(12, 5, .22, .5); st.position.y = .12; scene.add(st); tick.push(t => { st.userData.tick(t, .6); out.lamps.forEach((l, i) => l.userData.set(1, t, i * 2)); }); return out;
+}
+// ---- lange Sofra mit Details im Nahbereich
+function longSofra({ len = 24, z0 = 2, detail = 5, lit = 4, lamps = true, x = 0, dish = true } = {}) {
+  const w = 1.5, c = P.runner(w, len); c.position.set(x, 0, z0 - len / 2); scene.add(c); const step = 1.5, n = Math.floor(len / step), L = [], S = [];
+  const pl = [], br = [], cu = []; for (let i = 0; i < n; i++) { const z = z0 - .75 - i * step; if (dish) { const near = i < detail, t = near ? P.tray(20 + i, i < 2 ? 7000 : 2600) : P.tray(20 + i, 500); t.position.set(x, .02, z); scene.add(t); if (i < 4) { const s = P.steam(near ? 8 : 4, i + 3, .2, near ? .55 : .34); s.position.set(x, .12, z); scene.add(s); S.push(s); } }
+    for (const s of [-1, 1]) for (const dz of [-.375, .375]) { pl.push(mtx(x + s * .575, .02, z + dz)); br.push(mtx(x + s * .50, .02, z + dz + .245, .92, i * 2.1 + dz)); cu.push(mtx(x + s * .605, .02, z + dz + .205)); }
+    if (lamps) { const l = P.lantern({ light: i < lit, shadow: i < 2, power: 1.05 }); l.position.set(x + (i % 2 ? .12 : -.12), .02, z - .75); scene.add(l); L.push(l); } }
+  instanced(P.plateGeo, P.M.enamel, pl, true); instanced(P.plateRimGeo, P.M.rim, pl); instanced(P.breadGeo(3), P.bread(3).material, br, true); instanced(P.cupGeo, P.M.enamel, cu, true); instanced(P.cupRimGeo, P.M.rim, cu);
+  tick.push(t => { S.forEach((s, i) => s.userData.tick(t + i * 3, .8)); L.forEach((l, i) => l.userData.set(l.userData.k ?? 1, t, i * 1.9)); }); return { L, S };
+}
+// ---- Reihen in der Ferne: nur Umrisse und Licht
+function farRows(xs, { z0 = -2, len = 34, step = 1.5, glowSize = .95 } = {}) {
+  const T = [], pl = [], br = [], r = rng(9); for (const x of xs) { const c = P.runner(1.5, len); c.position.set(x, 0, z0 - len / 2); scene.add(c); for (let z = z0 - .75; z > z0 - len; z -= step) { T.push(mtx(x, .02, z)); for (const s of [-1, 1]) for (const d of [-.375, .375]) { pl.push(mtx(x + s * .575, .02, z + d)); br.push(mtx(x + s * .5, .02, z + d + .245, .9, r() * 6)); } const g = P.glow(glowSize * (.9 + r() * .2), '#ffb55f', .95); g.position.set(x, .15, z - .75); scene.add(g); const f = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: P.glowTex, color: '#8a4a1a', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .85 })); f.position.set(x, .05, z - .75); scene.add(f); const ph = r() * 9; tick.push(t => { g.material.opacity = .86 + .10 * Math.sin(t * 8 + ph); }); } }
+  instanced(P.trayGeo, P.M.steel, T); const dome = new THREE.SphereGeometry(.32, 20, 10, 0, 6.3, 0, Math.PI / 2).scale(1, .32, 1).translate(0, .014, 0); instanced(dome, new THREE.MeshStandardMaterial({ color: '#e2b25e', roughness: .8 }), T); instanced(P.plateGeo, P.M.enamel, pl); instanced(P.breadGeo(2), P.bread(2).material, br);
+}
+const look = (px, py, pz, tx, ty, tz) => { cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); };
+let staticShadow = true;
+
+const SHOTS = {
+  // Haken: elf Plaetze gedeckt, einer leer
+  top() { const s = roundSofra({ power: .52 }); cam.up.set(0, 0, -1); return t => { look(0, lerp(7.35, 6.8, smooth(0, 6, t)), .16, 0, 0, -.62); cam.rotateZ(lerp(-.035, .02, t / 6)); s.lit(1.0 + .22 * Math.sin(t * 2.2)); }; },
+  // Aufloesung: der leere Platz wird gedeckt
+  yours() { staticShadow = false; const s = roundSofra({ salt: true, bread: true, lamp: true, plate: true, power: .66 }), { pl, cu } = s.last; cam.up.set(0, 0, -1); return t => { look(0, lerp(6.8, 6.2, smooth(0, 5.5, t)), .16, 0, 0, -.62); cam.rotateZ(lerp(.02, .05, t / 6)); drop(pl, t, .55, .02, 1.1, .6); drop(cu, t, 1.05, .02, 1.1, .6); const p = smooth(1.3, 2.3, t); s.lit(.80 + .16 * p, 1 - .55 * p); s.ring.scale.setScalar(1 + .42 * p); s.lamps.forEach((l, i) => l.userData.set(1 + .35 * p, t, i * 2)); s.lamp.userData.set(1, t, 5); }; },
+  // Titel: Kamera steigt ueber die Reihen
+  rows() { cam.fov = 46; longSofra({ len: 34, z0: 2.6, detail: 3, lit: 4 }); farRows([-2.9, 2.9, -5.8, 5.8, -8.7, 8.7], { z0: 1.2, len: 36 }); return t => { const u = smooth(-.6, 6.4, t); look(lerp(.35, 0, u), lerp(.95, 3.1, u), lerp(3.5, 4.3, u), 0, lerp(1.55, 4.15, u), -9); }; },
+  // Gleiten entlang der langen Sofra
+  glide() { cam.fov = 44; longSofra({ len: 30, z0: 2.2, detail: 6, lit: 5 }); farRows([-3.4, 3.4, -6.8, 6.8], { z0: -3, len: 30 }); return t => { const z = lerp(2.5, .75, clamp(t / 7)); look(.30, .74, z, -.05, .47, z - 3); }; },
+  // Ein einzelnes Gedeck
+  place() { staticShadow = false; cam.fov = 36; const c = P.runner(2.4, 7); c.position.z = -1; scene.add(c); const p = place(4), { pl, br, cu } = p.userData; pl.position.set(0, .02, .05); br.position.set(-.225, .02, -.12); cu.position.set(.215, .02, -.07); scene.add(p); const tr = P.tray(31, 7000); tr.position.set(-.05, .02, -.78); scene.add(tr); const st = P.steam(9, 8, .2, .5); st.position.set(-.05, .12, -.78); scene.add(st); const l = P.lantern({ light: true, shadow: true, power: 1.0 }); l.position.set(.44, .02, -.50); scene.add(l); const l2 = P.lantern({ light: true, power: .6 }); l2.position.set(-.66, .02, -.38); scene.add(l2); const l3 = P.lantern({ light: true, power: .5 }); l3.position.set(-.2, .02, -1.75); scene.add(l3); return t => { drop(pl, t, .35, .02, .5); drop(br, t, .95, .02, .5); drop(cu, t, 1.5, .02, .5); st.userData.tick(t, .7); [l, l2, l3].forEach((q, i) => q.userData.set(1, t, i * 3)); look(lerp(.10, .02, t / 5), lerp(.80, .74, t / 5), lerp(1.36, 1.26, t / 5), 0, .16, -.30); }; },
+  // Laternen gehen nacheinander an
+  lamps() { cam.fov = 44; staticShadow = false; const { L, S } = longSofra({ len: 24, z0: 2.0, detail: 4, lit: 7 }); farRows([-3.4, 3.4], { z0: -4, len: 26 }); return t => { L.forEach((l, i) => { l.userData.k = smooth(.25 + i * .22, .75 + i * .22, t); l.userData.set(l.userData.k, t, i * 1.9); }); S.forEach((s, i) => s.userData.tick(t + i * 3, .15 + .65 * smooth(.3 + i * .22, 1.4 + i * .22, t))); look(lerp(-.62, -.40, t / 5), lerp(1.18, 1.06, t / 5), lerp(2.55, 2.2, t / 5), .05, .52, -1.6); }; },
+  // Tuz
+  salt() { trees.visible = false; cam.fov = 32; const s = roundSofra({ salt: true, shadows: 1, power: .26 }); const F = 2600, r = rng(4), o = new THREE.Object3D(), f = new THREE.InstancedMesh(s.saltGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), F), D = []; for (let i = 0; i < F; i++) D.push({ o: r() * 2.7, a: r() * 6.283, q: Math.sqrt(r()), v: .9 + r() * .2, s: .42 + r() * .55 }); f.frustumCulled = false; scene.add(f); s.lit(.34, 0); s.spot.position.set(.10, .42, 1.02); s.spot.distance = .85; return t => { s.pile.scale.set(1, lerp(.70, 1.04, smooth(.4, 3, t)), 1); for (let i = 0; i < F; i++) { const d = D[i], u = t - .15 - d.o, fall = 1.5 * u * u * d.v, y = .62 - fall, vis = u > 0 && y > .085, sp = (.006 + fall * .062) * d.q; o.position.set(Math.cos(d.a) * sp, y, .765 + Math.sin(d.a) * sp); o.rotation.set(u * 9 + i, u * 7, i); o.scale.setScalar(vis ? d.s : 0); o.updateMatrix(); f.setMatrixAt(i, o.matrix); } f.instanceMatrix.needsUpdate = true; look(lerp(-.13, -.03, t / 4), .40, lerp(1.62, 1.55, t / 4), .0, .205, .66); }; },
+  // Ekmek
+  bite() { staticShadow = false; cam.fov = 34; const s = roundSofra({ salt: true, bread: true, shadows: 1, power: .66 }); const b = s.last.br; b.scale.setScalar(1.12); s.lit(.26, 0); return t => { drop(b, t, .35, .02, .55, .5); look(lerp(.27, .20, t / 4), .54, lerp(1.92, 1.83, t / 4), .135, .165, .74); }; },
+  // Dua: Lichter steigen in den Himmel
+  dua() { cam.fov = 50; const s = roundSofra({ salt: true, bread: true, lamp: true, shadows: 1, power: .72 }); farRows([-2.9, 2.9, -5.8, 5.8, -8.7, 8.7, -11.6, 11.6], { z0: -3, len: 32 }); const h = P.hover(110, 6, { rad: 1.75, y0: .20, y1: 1.05, size: .085 }); scene.add(h); s.lamp.position.set(-.27, .02, 1.02); return t => { const u = smooth(0, 4.6, t); s.lamp.userData.set(smooth(.25, .95, t), t, 5); s.lit(.10 + .42 * smooth(.25, 1.2, t), 0); h.userData.tick(t, 1, .5); look(lerp(-.10, .05, u), lerp(.98, 1.08, u), lerp(3.0, 3.15, u), 0, lerp(.74, .98, u), -1); }; },
+  // Nacht: Hintergrund fuer Spendenkarte und Schluss
+  night() { cam.fov = 48; farRows([-1.7, 1.7, -5.1, 5.1, -8.5, 8.5], { z0: -5, len: 36, glowSize: 1.05 }); return t => { look(lerp(-.25, .25, t / 16), 2.2, 3, lerp(-.25, .25, t / 16), lerp(6.0, 6.7, t / 16), -10); }; },
+};
+const upd = SHOTS[SHOT](); cam.updateProjectionMatrix();
+window.frame = t => { sky.material.uniforms.uTime.value = t; tick.forEach(f => f(t)); upd(t); sky.position.copy(cam.position); R.shadowMap.autoUpdate = !staticShadow; R.render(scene, cam); return R.info.render.triangles; };
+upd(0); R.shadowMap.needsUpdate = true; window.frame(0); window.ready = true;

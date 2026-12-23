@@ -1,0 +1,153 @@
+{
+ "_hinweis": "Schnittliste. Fuer echte Aufnahmen statt \"shot\" die Felder \"clip\" (Datei in src/), \"ss\" (Startsekunde) und optional \"label\" setzen.",
+ "lang": [
+  {
+   "id": "hook",
+   "shot": "top",
+   "sec": 4,
+   "kicker": "Selamünaleyküm",
+   "tr": "Bu sofrada\nbir yer ayırdık.",
+   "de": "(Selamünaleyküm – Friede sei mit euch) An dieser Tafel haben wir einen Platz freigehalten."
+  },
+  {
+   "id": "title",
+   "shot": "rows",
+   "sec": 4.5,
+   "kicker": "MİRAÇ KANDİLİ · 4 OCAK",
+   "tr": "Çad'da gönül\nsofraları kuruyoruz.",
+   "de": "(Miraç Kandili · 4. Januar) Im Tschad richten wir Tafeln des Herzens aus."
+  },
+  {
+   "id": "meet",
+   "shot": "glide",
+   "sec": 4.5,
+   "kicker": "",
+   "tr": "İhtiyaç sahibi\nkardeşlerimizle aynı\nsofrada buluşacağız.",
+   "de": "Mit unseren bedürftigen Geschwistern werden wir an derselben Tafel zusammenkommen."
+  },
+  {
+   "id": "ordinary",
+   "shot": "place",
+   "sec": 3.6,
+   "kicker": "",
+   "tr": "Belki bizim için sıradan\nbir akşam yemeği,",
+   "de": "Für uns vielleicht ein gewöhnliches Abendessen,"
+  },
+  {
+   "id": "memory",
+   "shot": "lamps",
+   "sec": 3.6,
+   "kicker": "",
+   "tr": "onlar için unutulmaz\nbir hatıra olacak.",
+   "de": "für sie wird es eine unvergessliche Erinnerung sein."
+  },
+  {
+   "id": "salt",
+   "shot": "salt",
+   "sec": 2.8,
+   "kicker": "",
+   "tr": "Bir sofrada\nsizin de tuzunuz,",
+   "de": "An einer Tafel soll auch Ihr Salz sein (= auch Sie haben etwas beigetragen),"
+  },
+  {
+   "id": "bite",
+   "shot": "bite",
+   "sec": 2.8,
+   "kicker": "",
+   "tr": "bir lokmada\nsizin de emeğiniz,",
+   "de": "in einem Bissen auch Ihre Mühe,"
+  },
+  {
+   "id": "dua",
+   "shot": "dua",
+   "sec": 3.4,
+   "kicker": "",
+   "tr": "bir duada\nsizin de adınız olsun.",
+   "de": "in einem Bittgebet auch Ihr Name."
+  },
+  {
+   "id": "yours",
+   "shot": "yours",
+   "sec": 1.7,
+   "kicker": "",
+   "tr": "O yer sizin.",
+   "de": "Dieser Platz gehört Ihnen."
+  },
+  {
+   "id": "yours2",
+   "shot": "yours",
+   "sec": 2.5,
+   "kicker": "",
+   "tr": "Gönül soframıza\nbuyurun.",
+   "de": "Willkommen an unserer Tafel des Herzens."
+  },
+  {
+   "id": "cta",
+   "shot": "night",
+   "sec": 7,
+   "kicker": "",
+   "tr": "Siz de bu hayra\nortak olun.",
+   "de": "Beteiligen auch Sie sich an dieser guten Tat."
+  },
+  {
+   "id": "end",
+   "shot": "night",
+   "sec": 3.6,
+   "kicker": "",
+   "tr": "Allah hayırlarınızı\nkabul eylesin.\nÂmin.",
+   "de": "Möge Allah Ihre guten Taten annehmen. Amen."
+  }
+ ],
+ "kurz": [
+  {
+   "id": "hook",
+   "shot": "top",
+   "sec": 3.2,
+   "kicker": "Selamünaleyküm",
+   "tr": "Bu sofrada\nbir yer ayırdık.",
+   "de": "(Selamünaleyküm – Friede sei mit euch) An dieser Tafel haben wir einen Platz freigehalten."
+  },
+  {
+   "id": "title",
+   "shot": "rows",
+   "sec": 4.1,
+   "kicker": "MİRAÇ KANDİLİ · 4 OCAK",
+   "tr": "Çad'da gönül\nsofraları kuruyoruz.",
+   "de": "(Miraç Kandili · 4. Januar) Im Tschad richten wir Tafeln des Herzens aus."
+  },
+  {
+   "id": "meet",
+   "shot": "glide",
+   "sec": 4.2,
+   "kicker": "",
+   "tr": "İhtiyaç sahibi\nkardeşlerimizle aynı\nsofrada buluşacağız.",
+   "de": "Mit unseren bedürftigen Geschwistern werden wir an derselben Tafel zusammenkommen."
+  },
+  {
+   "id": "yours",
+   "shot": "yours",
+   "sec": 1.5,
+   "kicker": "",
+   "tr": "O yer sizin.",
+   "de": "Dieser Platz gehört Ihnen."
+  },
+  {
+   "id": "yours2",
+   "shot": "yours",
+   "sec": 2.1,
+   "kicker": "",
+   "tr": "Gönül soframıza\nbuyurun.",
+   "de": "Willkommen an unserer Tafel des Herzens."
+  },
+  {
+   "id": "cta",
+   "shot": "night",
+   "sec": 5,
+   "kicker": "",
+   "tr": "Siz de bu hayra\nortak olun.",
+   "de": "Beteiligen auch Sie sich an dieser guten Tat."
+  }
+ ],
+ "sprechertext": "Selamünaleyküm, kıymetli kardeşlerim. Bu sofrada bir yer ayırdık. Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız. Belki bizim için sıradan bir akşam yemeği, ama onlar için unutulmaz bir hatıra olacak. Bir sofrada sizin de tuzunuz, bir lokmada sizin de emeğiniz, bir duada sizin de adınız olsun. Ayırdığımız o yer sizin. Gönül soframıza buyurun. Siz de bu hayra ortak olun. Allah hayırlarınızı kabul eylesin. Âmin.",
+ "whatsapp_text": "Selamünaleyküm kıymetli kardeşlerim,\n\n4 Ocak Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız.\n\nBu sofrada size de bir yer ayırdık. Siz de bu hayra ortak olun:\n[BAĞIŞ LİNKİ]\n\nAllah hayırlarınızı kabul eylesin. Âmin."
+}

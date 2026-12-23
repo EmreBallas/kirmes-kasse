@@ -1,0 +1,9 @@
+# Medien bleiben aus dem Git (Groesse, Privatsphaere der Kinder)
+node_modules/
+shots/
+out/
+src/
+*.mp4
+*.mov
+*.wav
+__pycache__/
