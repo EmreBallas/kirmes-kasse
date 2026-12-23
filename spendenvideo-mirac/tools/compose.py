@@ -115,9 +115,11 @@ def main():
         last = j == len(ov) - 1; same = j > 0 and any(k_[0] is c for s_ in segs for k_ in s_['caps'][1:]); A = t + (0 if j == 0 else .12 if same else .42); B = t + c['sec'] + (0 if last else .10)
         for o, rise in ((q, 0), (p, 22)):
             if not o: continue
-            fade = ('' if j == 0 else f'fade=t=in:st={A:.3f}:d=.45:alpha=1,') + ('' if last else f'fade=t=out:st={B - .35:.3f}:d=.35:alpha=1,'); inp += ['-loop', '1', '-framerate', str(FPS), '-t', f'{total:.3f}', '-i', o]; fl.append(f'[{k}:v]format=rgba,{fade}null[o{k}]'); y = '0' if j == 0 or not rise else f"'{rise}*(1-min(1,max(0,(t-{A:.3f})/.45)))'"; fl.append(f"[{prev}][o{k}]overlay=0:{y}:enable='between(t,{A:.3f},{B:.3f})'[v{k}]"); prev = f'v{k}'; k += 1
+            D = B - A; fade = ('' if j == 0 else 'fade=t=in:st=0:d=0.45:alpha=1,') + ('' if last else f'fade=t=out:st={D - .35:.3f}:d=0.35:alpha=1,')
+            inp += ['-loop', '1', '-framerate', str(FPS), '-t', f'{D:.3f}', '-i', o]; fl.append(f'[{k}:v]format=rgba,{fade}setpts=PTS-STARTPTS+{A:.3f}/TB[o{k}]')
+            y = '0' if j == 0 or not rise else f"'{rise}*(1-min(1,max(0,(t-{A:.3f})/0.45)))'"; fl.append(f"[{prev}][o{k}]overlay=0:{y}:eof_action=pass:enable='between(t,{A:.3f},{B:.3f})'[v{k}]"); prev = f'v{k}'; k += 1
     three = [(s['start'], s['start'] + s['len']) for s in segs if not s['clip']]; inp += ['-loop', '1', '-framerate', str(FPS), '-t', f'{total:.3f}', '-i', lb]; fl.append(f"[{prev}][{k}:v]overlay=0:0:enable='{'+'.join('between(t,%.2f,%.2f)' % x for x in three)}'[lab]"); k += 1
-    fl.append(f'[lab]noise=alls=3:allf=t,fade=t=out:st={total - .9:.3f}:d=.9,format=yuv420p[vout]')
+    fl.append(f'[lab]noise=alls=3:allf=t,fade=t=out:st={total - .9:.3f}:d=0.9,format=yuv420p[vout]')
     ev = [(kd, s['start'] + at) for s in segs if not s['clip'] for kd, at in EVENTS.get(s['src'], []) if at < s['len']]; wav = os.path.join(a.out, f'ton_{a.cut}.wav'); sound(total, ev, wav)
     lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', wav, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1]); gain = -27 - lu; inp += ['-i', wav]
     m = os.path.join(a.out, f'mirac_{a.cut}.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fl), '-map', '[vout]', '-map', f'{k}:a', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.7:level=false', '-t', f'{total:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', m], check=True)
