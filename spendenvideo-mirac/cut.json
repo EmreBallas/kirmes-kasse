@@ -14,7 +14,7 @@
    "shot": "rows",
    "sec": 4.5,
    "kicker": "MİRAÇ KANDİLİ · 4 OCAK",
-   "tr": "Çad'da gönül\nsofraları kuruyoruz.",
+   "tr": "Çad'da\ngönül sofraları\nkuruyoruz.",
    "de": "(Miraç Kandili · 4. Januar) Im Tschad richten wir Tafeln des Herzens aus."
   },
   {
@@ -68,7 +68,7 @@
   {
    "id": "yours",
    "shot": "yours",
-   "sec": 1.7,
+   "sec": 2.5,
    "kicker": "",
    "tr": "O yer sizin.",
    "de": "Dieser Platz gehört Ihnen."
@@ -76,7 +76,7 @@
   {
    "id": "yours2",
    "shot": "yours",
-   "sec": 2.5,
+   "sec": 2.3,
    "kicker": "",
    "tr": "Gönül soframıza\nbuyurun.",
    "de": "Willkommen an unserer Tafel des Herzens."
@@ -84,7 +84,7 @@
   {
    "id": "cta",
    "shot": "night",
-   "sec": 7,
+   "sec": 8.0,
    "kicker": "",
    "tr": "Siz de bu hayra\nortak olun.",
    "de": "Beteiligen auch Sie sich an dieser guten Tat."
@@ -110,9 +110,9 @@
   {
    "id": "title",
    "shot": "rows",
-   "sec": 4.1,
+   "sec": 3.9,
    "kicker": "MİRAÇ KANDİLİ · 4 OCAK",
-   "tr": "Çad'da gönül\nsofraları kuruyoruz.",
+   "tr": "Çad'da\ngönül sofraları\nkuruyoruz.",
    "de": "(Miraç Kandili · 4. Januar) Im Tschad richten wir Tafeln des Herzens aus."
   },
   {
@@ -126,7 +126,7 @@
   {
    "id": "yours",
    "shot": "yours",
-   "sec": 1.5,
+   "sec": 2.4,
    "kicker": "",
    "tr": "O yer sizin.",
    "de": "Dieser Platz gehört Ihnen."
@@ -142,10 +142,12 @@
   {
    "id": "cta",
    "shot": "night",
-   "sec": 5,
+   "sec": 8.0,
    "kicker": "",
    "tr": "Siz de bu hayra\nortak olun.",
-   "de": "Beteiligen auch Sie sich an dieser guten Tat."
+   "de": "Beteiligen auch Sie sich an dieser guten Tat.",
+   "unter_karte": "Allah kabul eylesin.",
+   "de_unter_karte": "Möge Allah es annehmen."
   }
  ],
  "sprechertext": "Selamünaleyküm, kıymetli kardeşlerim. Bu sofrada bir yer ayırdık. Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız. Belki bizim için sıradan bir akşam yemeği, ama onlar için unutulmaz bir hatıra olacak. Bir sofrada sizin de tuzunuz, bir lokmada sizin de emeğiniz, bir duada sizin de adınız olsun. Ayırdığımız o yer sizin. Gönül soframıza buyurun. Siz de bu hayra ortak olun. Allah hayırlarınızı kabul eylesin. Âmin.",

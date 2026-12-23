@@ -2,9 +2,9 @@
 
 Selamünaleyküm hocam, Miraç Kandili videosunun taslağı hazır, ekte gönderiyorum. Bitirmek için sizden dört şey rica ediyorum:
 
-1. Bağışlar bu sefer hangi linke ve hangi proje koduna yapılacak? Kartta aynen ne yazsın?
+1. Bağışlar bu sefer hangi dernek adına, hangi linke ve hangi proje koduna yapılacak? Kartta aynen ne yazsın?
 2. Bir tutar yazalım mı? Cuma sofralarında 15 € idi, Miraç için de geçerli mi?
-3. Sofralar 4 Ocak Pazartesi akşamı mı kurulacak?
+3. Sofralar 4 Ocak Pazartesi akşamı mı kurulacak, yaklaşık kaç kişi bekliyorsunuz?
 4. Aşağıdaki metni sakin bir sesle sesli mesaj olarak okur musunuz? Yaklaşık 35 saniye. Sizin sesiniz videoya çok yakışır.
 
 Varsa önceki sofralardan birkaç kısa video da iyi olur. Lütfen "belge" olarak gönderin, kalite düşmesin.

@@ -17,10 +17,10 @@ function tex(c, { srgb = true, repeat = null, aniso = 8 } = {}) {
 export function makeSky() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { uTime: { value: 0 }, uGlow: { value: 1 }, uStars: { value: 1 } },
+    uniforms: { uTime: { value: 0 }, uGlow: { value: 1 }, uStars: { value: 1 }, uZone: { value: new THREE.Vector4(0, 0, 1080, 1920) } },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `
-      varying vec3 vDir; uniform float uTime, uGlow, uStars;
+      varying vec3 vDir; uniform float uTime, uGlow, uStars; uniform vec4 uZone;
       float h13(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
       float n3(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(mix(h13(i),h13(i+vec3(1,0,0)),f.x),mix(h13(i+vec3(0,1,0)),h13(i+vec3(1,1,0)),f.x),f.y),
@@ -46,8 +46,9 @@ export function makeSky() {
         float mw=band*smoothstep(.30,.78,cl)*(1.-.62*dust);
         col+=mw*vec3(.075,.082,.128)*uStars;
         float vis=smoothstep(.01,.16,d.y)*uStars;
-        col+=stars(d,70.,.965,.10)*vis*.9; col+=stars(d,150.,.955,.13)*vis*.42*(1.+1.4*mw);
-        col+=stars(d,28.,.976,.050)*vis*1.7;
+        vec2 sc=gl_FragCoord.xy/uZone.zw; float zy=smoothstep(uZone.x-.05,uZone.x+.02,sc.y)*(1.-smoothstep(uZone.y-.02,uZone.y+.05,sc.y)); float zn=zy*smoothstep(.0,.10,sc.x)*(1.-smoothstep(.90,1.,sc.x));
+        col+=stars(d,70.,.965,.10)*vis*.9*(1.-.88*zn); col+=stars(d,150.,.955,.13)*vis*.42*(1.+1.4*mw)*(1.-.60*zn);
+        col+=stars(d,28.,.976,.050)*vis*1.7*(1.-zn);
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -161,4 +162,7 @@ export function hover(n, seed, { rad = 1.4, y0 = .25, y1 = 1.2, size = .05 } = {
   g.userData.tick = (t, k = 1, t0 = 0) => { for (const p of A) { const b = smooth(0, .9, t - t0 - p.o * 1.6); p.s.position.set(p.x + .07 * Math.sin(t * p.v + p.w), .1 + (p.y - .1) * (.55 + .45 * b) + .035 * Math.sin(t * p.v * 1.3 + p.w * 2), p.z + .07 * Math.cos(t * p.v * .8 + p.w)); p.s.material.opacity = k * b * (.62 + .38 * Math.sin(t * 1.7 + p.w)); } }; return g; }
 // Schirmakazien als Silhouette am Horizont
 export function acacias(spots) { const L = [], r = rng(17), blob = (x, y, z, a, b, c) => { const g = new THREE.IcosahedronGeometry(1, 2); g.deleteAttribute('uv'); g.scale(a, b, c); g.translate(x, y, z); L.push(g); }; for (const [x, z, h] of spots) { const y = duneHeight(x, z) - .1; for (let k = 0; k < 3; k++) { const q = new THREE.CylinderGeometry(.03 * h, .055 * h, h * .82, 6).toNonIndexed(); q.deleteAttribute('uv'); q.translate(0, h * .41, 0); q.rotateZ((k - 1) * .30); q.rotateY(k * 1.1 + x); q.translate(x, y, z); L.push(q); } for (let i = 0; i < 11; i++) blob(x + (r() - .5) * h * 1.25, y + h * (.80 + r() * .13), z + (r() - .5) * h * .8, h * (.18 + r() * .17), h * (.045 + r() * .04), h * (.18 + r() * .14)); } const g = mergeGeometries(L.map(q => q.index ? q.toNonIndexed() : q)); return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#0b0d18', roughness: 1 })); }
+// geflochtene Sitzmatte neben der langen Sofra
+export const matTex = rep => tex(canvas(256, 256, g => { g.fillStyle = '#c69a5c'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 8) for (let x = 0; x < 256; x += 16) { g.fillStyle = (x / 16 + y / 8) % 2 ? 'rgba(90,58,24,.16)' : 'rgba(255,226,170,.13)'; g.fillRect(x, y, 15, 7); } for (const x of [10, 218]) { g.fillStyle = '#8a332c'; g.fillRect(x, 0, 28, 256); g.fillStyle = '#ecd29a'; g.fillRect(x + 11, 0, 6, 256); } }), { repeat: [1, rep] });
+export const contactTex = tex(canvas(256, 256, g => { g.filter = 'blur(22px)'; g.fillStyle = 'rgba(0,0,0,.95)'; g.beginPath(); g.roundRect(52, 52, 152, 152, 26); g.fill(); }));
 export { tex, canvas };

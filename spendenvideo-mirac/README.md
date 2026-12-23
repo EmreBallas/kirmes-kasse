@@ -1,6 +1,6 @@
 # Spendenvideo „Miraç Kandili, Gönül Sofraları“ (Tschad)
 
-Hochformat 1080×1920, 30 Bilder pro Sekunde, türkisch. Zwei Fassungen: `lang` (44 s) und `kurz` (20 s).
+Hochformat 1080×1920, 30 Bilder pro Sekunde, türkisch. Zwei Fassungen: `lang` (46 s) und `kurz` (24 s).
 Miraç Kandili: Montag, 4. Januar 2027.
 
 ## Idee
@@ -14,7 +14,7 @@ Echte Menschen kommen nur aus echten Aufnahmen.
 
 ## Noch offen (vor dem Verschicken klären)
 
-1. Spendenlink, Projektcode und ggf. Betrag für Miraç. Auf der Karte steht bis dahin „[onay bekleniyor]“.
+1. Name des Vereins, Spendenlink, Projektcode und ggf. Betrag für Miraç. Dazu die erwartete Personenzahl: Das Titelbild zeigt drei lange Tafeln. Auf der Karte steht bis dahin „[onay bekleniyor]“.
 2. Echte Aufnahmen aus dem Ordner `Video2` (sie gehören nach `src/`, siehe unten).
 3. Stimme des Hodschas als Sprachnachricht. Der Text steht in `HOCA_NACHRICHT.md`.
 
@@ -34,7 +34,7 @@ Echte Menschen kommen nur aus echten Aufnahmen.
 ```
 npm install
 mkdir -p shots
-for s in "top 5" "rows 5.2" "glide 5.2" "place 4.4" "lamps 4.4" "salt 3.6" "bite 3.6" "dua 4.2" "yours 4.6" "night 11.6"; do
+for s in "top 4.6" "rows 5.1" "glide 5.1" "place 4.2" "lamps 4.2" "salt 3.5" "bite 3.5" "dua 4.1" "yours 5.3" "night 12.2"; do
   set -- $s; node tools/render3d.mjs $1 $2 shots/$1.mp4
 done
 python3 tools/compose.py film lang

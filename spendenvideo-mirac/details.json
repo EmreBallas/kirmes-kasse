@@ -1,9 +1,22 @@
 {
   "_hinweis": "Zeilen der Spendenkarte. Werte in [eckigen Klammern] sind noch nicht vom Hodscha bestaetigt.",
   "rows": [
-    ["Bağış linki", "[onay bekleniyor]"],
-    ["Açıklama · proje kodu", "[onay bekleniyor]"],
-    ["İletişim · WhatsApp", "+90 534 234 84 67 · Cihat Göçer"]
+    [
+      "Dernek",
+      "[onay bekleniyor]"
+    ],
+    [
+      "Bağış linki",
+      "[onay bekleniyor]"
+    ],
+    [
+      "Açıklama · proje kodu",
+      "[onay bekleniyor]"
+    ],
+    [
+      "İletişim · WhatsApp",
+      "+90 534 234 84 67 · Cihat Göçer Hoca"
+    ]
   ],
   "end_link": ""
 }
