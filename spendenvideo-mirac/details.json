@@ -1,22 +1,9 @@
 {
-  "_hinweis": "Zeilen der Spendenkarte. Werte in [eckigen Klammern] sind noch nicht vom Hodscha bestaetigt.",
-  "rows": [
-    [
-      "Dernek",
-      "[onay bekleniyor]"
-    ],
-    [
-      "Bağış linki",
-      "[onay bekleniyor]"
-    ],
-    [
-      "Açıklama · proje kodu",
-      "[onay bekleniyor]"
-    ],
-    [
-      "İletişim · WhatsApp",
-      "+90 534 234 84 67 · Cihat Göçer Hoca"
-    ]
-  ],
-  "end_link": ""
+  "_hinweis": "Kontaktkarte am Schluss. Spenden laufen direkt ueber den Hodscha, ohne Link und Projektcode (Vorgabe vom Auftraggeber).",
+  "satz": "Bağışınız için hocamıza\ndoğrudan ulaşabilirsiniz.",
+  "name": "Cihat Göçer",
+  "rolle": "Abeşe'de hizmet eden hocamız",
+  "nummer": "+90 534 234 84 67",
+  "wege": "Telefon  ·  WhatsApp mesajı  ·  SMS",
+  "end_link": "Cihat Göçer  ·  +90 534 234 84 67"
 }

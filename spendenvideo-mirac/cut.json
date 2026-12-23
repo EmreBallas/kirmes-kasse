@@ -1,5 +1,5 @@
 {
- "_hinweis": "Schnittliste. Fuer echte Aufnahmen statt \"shot\" die Felder \"clip\" (Datei in src/), \"ss\" (Startsekunde) und optional \"label\" setzen.",
+ "_hinweis": "Schnittliste. Echte Aufnahme einsetzen: statt \"shot\" die Felder \"clip\" (Datei in src/) und \"ss\" (Startsekunde); mit \"ton\": true laeuft der Originalton mit. Stimme ueber eine 3D-Szene legen: \"stimme\": {\"datei\": \"x.mp4\", \"ss\": 3.0, \"len\": 4.0}.",
  "lang": [
   {
    "id": "hook",
@@ -150,6 +150,5 @@
    "de_unter_karte": "Möge Allah es annehmen."
   }
  ],
- "sprechertext": "Selamünaleyküm, kıymetli kardeşlerim. Bu sofrada bir yer ayırdık. Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız. Belki bizim için sıradan bir akşam yemeği, ama onlar için unutulmaz bir hatıra olacak. Bir sofrada sizin de tuzunuz, bir lokmada sizin de emeğiniz, bir duada sizin de adınız olsun. Ayırdığımız o yer sizin. Gönül soframıza buyurun. Siz de bu hayra ortak olun. Allah hayırlarınızı kabul eylesin. Âmin.",
- "whatsapp_text": "Selamünaleyküm kıymetli kardeşlerim,\n\n4 Ocak Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız.\n\nBu sofrada size de bir yer ayırdık. Siz de bu hayra ortak olun:\n[BAĞIŞ LİNKİ]\n\nAllah hayırlarınızı kabul eylesin. Âmin."
+ "whatsapp_text": "Selamünaleyküm kıymetli kardeşlerim,\n\n4 Ocak Miraç Kandili vesilesiyle Çad'da gönül sofraları kuruyoruz. İnşallah ihtiyaç sahibi kardeşlerimizle aynı sofranın etrafında buluşacağız.\n\nBu sofrada size de bir yer ayırdık. Siz de bu hayra ortak olun. Bağışınız için hocamıza doğrudan ulaşabilirsiniz:\nCihat Göçer, +90 534 234 84 67\nTelefon, WhatsApp mesajı veya SMS\n\nAllah hayırlarınızı kabul eylesin. Âmin."
 }

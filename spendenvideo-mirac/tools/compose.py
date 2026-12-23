@@ -30,17 +30,18 @@ def caption(c, size):
     for l in fix(c['tr']).split('\n'): d.text((W / 2, y), l, font=f, fill=CREAM, anchor='ma'); y += round(s * 1.20)
     return with_shadow(L), scrim(TOP - 40, y + 330, .60 if c.get('shot') not in ('rows', 'glide', 'lamps', 'dua') else .34)
 def card(c, det, size):
-    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); f = F('Fraunces-600', size); y = TOP; tracked(d, W / 2, y, 'MİRAÇ KANDİLİ · 4 OCAK · ÇAD', F('Figtree-600', 34), GOLD, 4); y += 70
+    L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); f = F('Fraunces-600', size); y = TOP; tracked(d, W / 2, y, 'MİRAÇ KANDİLİ · 4 OCAK · ÇAD', F('Figtree-600', 34), GOLD, 4); y += 74
     for l in fix(c['tr']).split('\n'): d.text((W / 2, y), l, font=f, fill=CREAM, anchor='ma'); y += round(size * 1.2)
-    y += 48; x0, x1 = 78, W - 78; rows = det['rows']; ph = 46 + len(rows) * 150 + 4; pan = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pd = ImageDraw.Draw(pan); pd.rounded_rectangle([x0, y, x1, y + ph], 30, fill=(8, 10, 26, 222), outline=(240, 199, 124, 150), width=2); yy = y + 44
+    y += 34
+    for l in fix(det['satz']).split('\n'): d.text((W / 2, y), l, font=F('Figtree-500', 44), fill=CREAM, anchor='ma'); y += 60
+    y += 40; x0, x1 = 66, W - 66; ph = 420; navy = (18, 26, 58, 255); pan = Image.new('RGBA', (W, H), (0, 0, 0, 0)); pd = ImageDraw.Draw(pan)
+    pd.rounded_rectangle([x0, y, x1, y + ph], 34, fill=(253, 244, 224, 255)); pd.rounded_rectangle([x0 + 14, y + 14, x1 - 14, y + ph - 14], 24, outline=(196, 146, 66, 255), width=3)
+    pd.text((W / 2, y + 44), det['name'], font=F('Fraunces-600', 66), fill=navy, anchor='ma'); pd.text((W / 2, y + 132), fix(det['rolle']), font=F('Figtree-500', 38), fill=(92, 70, 40, 255), anchor='ma')
+    pd.line([W / 2 - 150, y + 200, W / 2 + 150, y + 200], fill=(196, 146, 66, 255), width=3); s = 96
+    while pd.textlength(det['nummer'], font=F('Figtree-700', s)) > x1 - x0 - 90: s -= 1
+    pd.text((W / 2, y + 266), det['nummer'], font=F('Figtree-700', s), fill=navy, anchor='mm'); pd.text((W / 2, y + 330), det['wege'], font=F('Figtree-600', 36), fill=(92, 70, 40, 255), anchor='ma')
     if c.get('unter_karte'): d.text((W / 2, y + ph + 34), fix(c['unter_karte']), font=F('Fraunces-500', 50), fill=CREAM, anchor='ma')
-    for i, (a, b) in enumerate(rows):
-        tracked(d, x0 + 46, yy, up(a), F('Figtree-600', 27), GOLD, 3.2, center=False); s = 46
-        while d.textlength(b, font=F('Figtree-700', s)) > x1 - x0 - 92: s -= 1
-        d.text((x0 + 46, yy + 42), b, font=F('Figtree-700' if not b.startswith('[') else 'Figtree-500', s), fill=CREAM if not b.startswith('[') else SOFT)
-        if i < len(rows) - 1: pd.line([x0 + 46, yy + 122, x1 - 46, yy + 122], fill=(240, 199, 124, 60), width=2)
-        yy += 150
-    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.alpha_composite(pan); out.alpha_composite(with_shadow(L)); return out, None
+    out = Image.new('RGBA', (W, H), (0, 0, 0, 0)); out.alpha_composite(with_shadow(pan, 22, .6)); out.alpha_composite(with_shadow(L)); return out, None
 def closing(c, det, size):
     L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L); f = F('Fraunces-600', size); y = 560
     for l in fix(c['tr']).split('\n'): d.text((W / 2, y), l, font=f, fill=CREAM, anchor='ma'); y += round(size * 1.24)
@@ -76,6 +77,17 @@ def sound(total, ev, path):
         if kind == 'salt': q = np.arange(int(2.9 * SR)) / SR; r = np.random.default_rng(5); y = band(len(q), 3800, 11000, r) * np.clip(1 + .5 * smooth_noise(len(q), 900, r), 0, 2) * np.minimum(1, q / .35) * np.minimum(1, (2.9 - q) / .5); put(at, y, .012)
     m *= (np.minimum(1, t / .25) * np.minimum(1, (total - t) / 1.4))[:, None]; m = np.tanh(m / .5) * .5
     with wave.open(path, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(m, -1, 1) * 32767).astype('<i2').tobytes())
+def loud(path): return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', path, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1])
+def mix(bed, voices, out):
+    """bed: erzeugte Nachtgeraeusche; voices: Liste (datei, ab_sekunde, laenge, start_im_film) mit Originalton."""
+    rd = lambda p: np.frombuffer(wave.open(p).readframes(10 ** 9), '<i2').reshape(-1, 2) / 32768
+    b = rd(bed) * 10 ** ((-27 - loud(bed)) / 20); n = len(b); t = np.arange(n) / SR; duck = np.ones(n); v = np.zeros((n, 2))
+    for f, ss, ln, at in voices:
+        tmp = out + '.stimme.wav'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ss), '-t', str(ln), '-i', f, '-vn', '-af', 'highpass=f=80', '-ac', '2', '-ar', str(SR), tmp], check=True); g = 10 ** ((-16 - loud(tmp)) / 20); y = rd(tmp) * g; os.remove(tmp)
+        k = min(int(.12 * SR), len(y) // 4); r = np.linspace(0, 1, k)[:, None]; y[:k] *= r; y[-k:] *= r[::-1]; i = int(at * SR); y = y[:n - i]; v[i:i + len(y)] += y; e = at + len(y) / SR
+        duck = np.minimum(duck, 1 - .75 * np.clip(np.minimum((t - at + .4) / .4, (e + .6 - t) / .6), 0, 1))
+    m = b * duck[:, None] + v; m = np.where(np.abs(m) > .6, np.sign(m) * (.6 + .29 * np.tanh((np.abs(m) - .6) / .29)), m)
+    with wave.open(out, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m * 32767).astype('<i2').tobytes())
 EVENTS = {'place': [('plate', 1.40), ('bread', 1.95), ('cup', 2.50)], 'yours': [('plate', 1.76), ('cup', 2.22)], 'bite': [('bread', 1.52)], 'salt': [('salt', .35)], 'lamps': [('lamp', .35 + .22 * i) for i in range(8)], 'dua': [('lamp', .4)]}
 
 def segments(cut):
@@ -122,8 +134,9 @@ def main():
     three = [(s['start'], s['start'] + s['len']) for s in segs if not s['clip']]; inp += ['-loop', '1', '-framerate', str(FPS), '-t', f'{total:.3f}', '-i', lb]; fl.append(f"[{prev}][{k}:v]overlay=0:0:enable='{'+'.join('between(t,%.2f,%.2f)' % x for x in three)}'[lab]"); k += 1
     end = '' if cut[-1]['id'] == 'cta' else f'fade=t=out:st={total - .9:.3f}:d=0.9,'   # endet der Film auf der Karte, bleibt sie bis zum Schluss stehen
     fl.append(f'[lab]noise=alls=3:allf=t,{end}format=yuv420p[vout]')
-    ev = [(kd, s['start'] + at) for s in segs if not s['clip'] for kd, at in EVENTS.get(s['src'], []) if at < s['len']]; wav = os.path.join(a.out, f'ton_{a.cut}.wav'); sound(total, ev, wav)
-    lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', wav, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1]); gain = -27 - lu; inp += ['-i', wav]
-    m = os.path.join(a.out, f'mirac_{a.cut}.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fl), '-map', '[vout]', '-map', f'{k}:a', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.7:level=false', '-t', f'{total:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', m], check=True)
-    w = m.replace('.mp4', '_whatsapp.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', '3200k', '-bufsize', '6400k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', w], check=True); print(m, w, 'Ton', lu, '->', -27)
+    ev = [(kd, s['start'] + at) for s in segs if not s['clip'] for kd, at in EVENTS.get(s['src'], []) if at < s['len']]; bed = os.path.join(a.out, f'bett_{a.cut}.wav'); wav = os.path.join(a.out, f'ton_{a.cut}.wav'); sound(total, ev, bed); src = lambda f: os.path.join(ROOT, 'src', f)
+    voices = [(src(s['src']), s['c'].get('ss', 0), s['len'], s['start']) for s in segs if s['clip'] and s['c'].get('ton')] + [(src(c['stimme']['datei']), c['stimme'].get('ss', 0), c['stimme'].get('len', c['sec']), t + c['stimme'].get('versatz', .3)) for s in segs for c, t in s['caps'] if c.get('stimme')]
+    mix(bed, voices, wav); inp += ['-i', wav]
+    m = os.path.join(a.out, f'mirac_{a.cut}.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fl), '-map', '[vout]', '-map', f'{k}:a', '-t', f'{total:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', m], check=True)
+    w = m.replace('.mp4', '_whatsapp.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', '3200k', '-bufsize', '6400k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', w], check=True); print(m, w, 'Ton %.1f LUFS, Stimmen: %d' % (loud(wav), len(voices)))
 if __name__ == '__main__': main()

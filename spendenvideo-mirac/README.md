@@ -12,18 +12,18 @@ Bewusst nicht „bir yer boş“: Ein leerer Platz am Tisch klingt im Türkische
 Die Sofra ist eine 3D-Animation und als „Temsilî 3D görüntü“ gekennzeichnet. Es werden keine Menschen erfunden.
 Echte Menschen kommen nur aus echten Aufnahmen.
 
-## Noch offen (vor dem Verschicken klären)
+## Stand
 
-1. Name des Vereins, Spendenlink, Projektcode und ggf. Betrag für Miraç. Dazu die erwartete Personenzahl: Das Titelbild zeigt drei lange Tafeln. Auf der Karte steht bis dahin „[onay bekleniyor]“.
-2. Echte Aufnahmen aus dem Ordner `Video2` (sie gehören nach `src/`, siehe unten).
-3. Stimme des Hodschas als Sprachnachricht. Der Text steht in `HOCA_NACHRICHT.md`.
+- Kontakt läuft direkt über Cihat Göçer: Telefon, WhatsApp-Nachricht, SMS. Kein Link, kein Projektcode, kein Betrag.
+- Keine künstliche Sprecherstimme. Als Stimme kommt nur Originalton aus vorhandenen Clips in Frage.
+- Noch einzubauen: echte Aufnahmen aus dem Ordner `Video2`, darunter der Clip mit dem Dank für die Spenden an die Waisenkinder.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
 | `cut.json` | Schnittliste mit allen Texten (TR, dazu deutsche Übersetzung) |
-| `details.json` | Zeilen der Spendenkarte |
+| `details.json` | Kontaktkarte am Schluss |
 | `scene/` | 3D-Szene (three.js) |
 | `tools/render3d.mjs` | rendert eine Einstellung |
 | `tools/compose.py` | Schnitt, Text, Ton, Export |
@@ -44,4 +44,5 @@ python3 tools/compose.py film kurz
 Texte oder Spendendaten geändert: nur `compose.py` neu starten, die 3D-Einstellungen bleiben.
 
 Echte Aufnahme einsetzen: Datei nach `src/` legen und im gewünschten Eintrag von `cut.json`
-`"shot": "glide"` durch `"clip": "dateiname.mp4", "ss": 2.0` ersetzen.
+`"shot": "glide"` durch `"clip": "dateiname.mp4", "ss": 2.0` ersetzen. Mit `"ton": true` läuft der Originalton mit.
+Stimme über eine 3D-Szene legen: `"stimme": {"datei": "dateiname.mp4", "ss": 3.0, "len": 4.0}` ergänzen.
