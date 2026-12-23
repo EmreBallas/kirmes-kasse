@@ -54,9 +54,9 @@ def smooth_noise(n, step, rng): k = n // step + 3; v = rng.standard_normal(k); x
 def band(n, lo, hi, rng): S_ = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / SR); S_ *= 1 / (1 + (f / hi) ** 4) * (1 - 1 / (1 + (np.maximum(f, 1e-3) / lo) ** 4)); y = np.fft.irfft(S_, n); return y / (np.std(y) + 1e-9)
 def sound(total, ev, path):
     rng = np.random.default_rng(27); n = int(total * SR); m = np.zeros((n, 2)); t = np.arange(n) / SR
-    for ch in (0, 1): m[:, ch] += band(n, 60, 420, rng) * .0065 * np.clip(1 + .55 * smooth_noise(n, SR * 2, rng), .2, 2.2) + band(n, 300, 2600, rng) * .0011
+    for ch in (0, 1): m[:, ch] += band(n, 60, 420, rng) * .0034 * np.clip(1 + .22 * smooth_noise(n, SR * 3, rng), .6, 1.5) + band(n, 300, 2600, rng) * .0009
     for i in range(6):                                                       # Grillen: jede mit eigener Tonhoehe, eigenem Takt, eigener Stelle
-        fc, per, pan, g = rng.uniform(3900, 5000), rng.uniform(.62, 1.25), rng.uniform(.15, .85), rng.uniform(.0022, .0062); at = rng.uniform(0, per)
+        fc, per, pan, g = rng.uniform(3900, 5000), rng.uniform(.62, 1.25), rng.uniform(.15, .85), rng.uniform(.0060, .0150); at = rng.uniform(0, per)
         while at < total - .3:
             for p in range(int(rng.integers(3, 5))):
                 a = int((at + p * .034) * SR); l = int(.021 * SR)
@@ -119,7 +119,7 @@ def main():
     three = [(s['start'], s['start'] + s['len']) for s in segs if not s['clip']]; inp += ['-loop', '1', '-framerate', str(FPS), '-t', f'{total:.3f}', '-i', lb]; fl.append(f"[{prev}][{k}:v]overlay=0:0:enable='{'+'.join('between(t,%.2f,%.2f)' % x for x in three)}'[lab]"); k += 1
     fl.append(f'[lab]noise=alls=3:allf=t,fade=t=out:st={total - .9:.3f}:d=.9,format=yuv420p[vout]')
     ev = [(kd, s['start'] + at) for s in segs if not s['clip'] for kd, at in EVENTS.get(s['src'], []) if at < s['len']]; wav = os.path.join(a.out, f'ton_{a.cut}.wav'); sound(total, ev, wav)
-    lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', wav, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1]); gain = -25 - lu; inp += ['-i', wav]
+    lu = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', subprocess.run(['ffmpeg', '-nostats', '-i', wav, '-af', 'ebur128=framelog=quiet', '-f', 'null', '-'], capture_output=True, text=True).stderr)[-1]); gain = -27 - lu; inp += ['-i', wav]
     m = os.path.join(a.out, f'mirac_{a.cut}.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fl), '-map', '[vout]', '-map', f'{k}:a', '-af', f'volume={gain:.2f}dB,alimiter=limit=0.7:level=false', '-t', f'{total:.3f}', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS), '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', m], check=True)
-    w = m.replace('.mp4', '_whatsapp.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', '3200k', '-bufsize', '6400k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', w], check=True); print(m, w, 'Ton', lu, '->', -25)
+    w = m.replace('.mp4', '_whatsapp.mp4'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', m, '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-maxrate', '3200k', '-bufsize', '6400k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', w], check=True); print(m, w, 'Ton', lu, '->', -27)
 if __name__ == '__main__': main()
